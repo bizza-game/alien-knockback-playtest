@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d12">
+<title>Alien Knockback · 试玩</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:100%;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;background:#0a0d12;color:#fff;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{position:relative;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;background:#06122b}
+canvas{width:100%;height:100%;display:block;touch-action:none;outline:0}
+section{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;padding:0 8%;background:radial-gradient(ellipse at center,#104688 0%,#071733 70%,#050c1a);text-align:center}
+section[hidden],button[hidden]{display:none}
+h1{font-size:clamp(22px,4.5vh,38px);line-height:1.02;letter-spacing:-.02em;text-shadow:0 4px 0 #0c2852;margin:0;font-weight:900;font-style:italic}
+h1 em{display:block;color:#ffcf48}
+progress{width:65%;height:10px;accent-color:#50def8}
+span{font-size:14px;color:#d8edff;overflow-wrap:anywhere}
+button{cursor:pointer;font:inherit;border:0;border-radius:8px;background:#54d7fe;padding:9px 21px;color:#051836}
+</style></head><body>
+<main><canvas id="unity-canvas" width="540" height="960" tabindex="0" aria-label="Alien Knockback"></canvas>
+<section><h1>ALIEN <em>KNOCKBACK</em></h1>
+<progress value="0" max="1"></progress><span>正在加载 0%</span>
+<button hidden onclick="location.reload()">重新加载</button></section>
+</main><script>
+const canvas=document.querySelector("canvas"),screenUI=document.querySelector("section"),label=document.querySelector("span"),bar=document.querySelector("progress"),retry=document.querySelector("button");
+function fail(msg){screenUI.hidden=false;label.textContent=String(msg).slice(0,300);retry.hidden=false;bar.hidden=true}
+if(location.protocol==="file:"){ fail("请返回上一级文件夹，双击 Start-Web.cmd 打开游戏。");retry.hidden=true }
+else {
+async function boot(){
+const response=await fetch("./version.json?t="+Date.now(),{cache:"no-store"});
+if(!response.ok)throw Error("版本信息加载失败，请重新加载");
+const {config:cfg,loader}=await response.json();
+cfg.devicePixelRatio=Math.min(2,devicePixelRatio||1);
+cfg.showBanner=(msg,kind)=>{ if(kind==="error")fail(msg);else console.warn(msg) };
+const script=document.createElement("script");
+script.src=loader;
+script.onerror=()=>fail("加载失败，请检查网络后重试。");
+script.onload=()=>createUnityInstance(canvas,cfg,n=>{bar.value=n;label.textContent="正在加载 "+Math.floor(n*100)+"%"}).then(game=>{if(retry.hidden){screenUI.hidden=true;canvas.focus()}}).catch(fail);
+document.body.appendChild(script);
+}
+boot().catch(fail);
+}
+</script></body></html>
